@@ -34,6 +34,11 @@ const ICON = {
   box: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>', // package
   needle: '<path d="M22 2 2 22"/>', // slash
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>', // camera
+  yarn: '<circle cx="12" cy="12" r="9"/><path d="M3.1 11A10 10 0 0 1 13 20.9"/><path d="M4.5 7.1A14 14 0 0 1 16.9 19.5"/>', // 털실 뭉치 (직접 그림)
+  badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>', // badge-check
+  tools: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>', // menu
+  gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>', // settings
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>', // download
   next: '<path d="m9 18 6-6-6-6"/>', // chevron-right
   prev: '<path d="m15 18-6-6 6-6"/>', // chevron-left
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', // x
@@ -179,7 +184,7 @@ function daysTaken(p) {
   return Math.max(1, Math.round((d1 - d0) / 86400000) + 1);
 }
 function renderDone() {
-  document.title = '완성한 작품 · 뜨개노트';
+  document.title = '완성작 · 뜨개노트';
   const list = state.projects.filter((p) => p.status === 'done').sort((a, b) => doneDate(b) - doneDate(a));
   const year = new Date().getFullYear();
   const thisYear = list.filter((p) => doneDate(p).getFullYear() === year).length;
@@ -200,15 +205,13 @@ function renderDone() {
     </a></li>`;
   };
   $app.innerHTML = `
-  <header class="bar">
-    <a class="icon-btn" href="#/" aria-label="목록으로">${icon('back', 24)}</a>
-    <h1 class="bar-title">완성한 작품</h1>
-    <span class="bar-spacer"></span>
+  <header class="tab-head">
+    <h1>완성작</h1>
   </header>
   ${list.length ? `
     <p class="muted small">지금까지 ${list.length}개 완성${thisYear && thisYear !== list.length ? ` · 올해 ${thisYear}개` : ''}</p>
     <ul class="cards">${list.map(card).join('')}</ul>`
-    : emptyStateHTML({ title: '아직 완성한 작품이 없어요', message: '다 뜬 작품은 작품 화면 맨 아래<br>‘완성으로 표시’를 눌러 주세요.<br>사진과 제작 기록이 여기에 모여요.', cls: 'full-empty' })}`;
+    : emptyStateHTML({ title: '아직 완성한 작품이 없어요', message: '다 뜬 작품은 작품 화면 맨 아래<br>‘완성으로 표시’를 눌러 주세요.<br>사진과 제작 기록이 여기에 모여요.', cls: 'full-empty', art: 'empty-done.png' })}`;
 }
 
 /* ---------- 실·바늘 보관함 (아이폰 앱과 같은 형식) ---------- */
@@ -302,7 +305,7 @@ const leftPill = (y) => {
 
 let stashTab = 'yarn';
 function renderStash() {
-  document.title = '실·바늘 보관함 · 뜨개노트';
+  document.title = '보관함 · 뜨개노트';
   const { yarns, needles } = state.stash;
   const yarnCard = (y) => {
     const using = usingYarn(y.id), left = remaining(y);
@@ -327,18 +330,17 @@ function renderStash() {
     </button></li>`;
   };
   $app.innerHTML = `
-  <header class="bar">
-    <a class="icon-btn" href="#/" aria-label="목록으로">${icon('back', 24)}</a>
-    <h1 class="bar-title">실·바늘 보관함</h1>
-    ${(stashTab === 'yarn' ? yarns : needles).length ? `<button class="icon-btn" data-action="${stashTab === 'yarn' ? 'add-yarn' : 'add-needle'}" aria-label="${stashTab === 'yarn' ? '실 추가' : '바늘 추가'}">${icon('plus', 22)}</button>` : '<span class="bar-spacer"></span>'}
+  <header class="tab-head">
+    <h1>보관함</h1>
+    ${(stashTab === 'yarn' ? yarns : needles).length ? `<button class="icon-btn" data-action="${stashTab === 'yarn' ? 'add-yarn' : 'add-needle'}" aria-label="${stashTab === 'yarn' ? '실 추가' : '바늘 추가'}">${icon('plus', 22)}</button>` : ''}
   </header>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="${stashTab === 'yarn'}" data-action="stash-tab" data-tab="yarn">실 <span class="count">${yarns.length}</span></button>
     <button role="tab" aria-selected="${stashTab === 'needle'}" data-action="stash-tab" data-tab="needle">바늘 <span class="count">${needles.length}</span></button>
   </div>
   ${stashTab === 'yarn'
-    ? (yarns.length ? `<ul class="cards">${yarns.map(yarnCard).join('')}</ul>` : emptyStateHTML({ title: '보관함에 실이 없어요', message: '가지고 있는 실을 넣어 두세요.<br>작품에 연결하면 남은 양을 알아서 계산해요.', button: `<button class="btn-primary wobbly" data-action="add-yarn">${icon('plus', 18)} 실 추가</button>`, cls: 'tab-empty' }))
-    : (needles.length ? `<ul class="cards">${needles.map(needleCard).join('')}</ul>` : emptyStateHTML({ title: '보관함에 바늘이 없어요', message: '가지고 있는 바늘을 넣어 두세요.<br>어떤 바늘이 어느 작품에 쓰이는지 보여요.', button: `<button class="btn-primary wobbly" data-action="add-needle">${icon('plus', 18)} 바늘 추가</button>`, cls: 'tab-empty' }))}
+    ? (yarns.length ? `<ul class="cards">${yarns.map(yarnCard).join('')}</ul>` : emptyStateHTML({ title: '보관함에 실이 없어요', message: '가지고 있는 실을 넣어 두세요.<br>작품에 연결하면 남은 양을 알아서 계산해요.', button: `<button class="btn-primary wobbly" data-action="add-yarn">${icon('plus', 18)} 실 추가</button>`, cls: 'tab-empty', art: 'empty-yarn.png' }))
+    : (needles.length ? `<ul class="cards">${needles.map(needleCard).join('')}</ul>` : emptyStateHTML({ title: '보관함에 바늘이 없어요', message: '가지고 있는 바늘을 넣어 두세요.<br>어떤 바늘이 어느 작품에 쓰이는지 보여요.', button: `<button class="btn-primary wobbly" data-action="add-needle">${icon('plus', 18)} 바늘 추가</button>`, cls: 'tab-empty', art: 'empty-yarn.png' }))}
   ${(stashTab === 'yarn' ? yarns : needles).length ? `<button class="btn-primary wobbly stash-add" data-action="${stashTab === 'yarn' ? 'add-yarn' : 'add-needle'}">${icon('plus', 18)} ${stashTab === 'yarn' ? '실 추가' : '바늘 추가'}</button>` : ''}`;
 }
 
@@ -895,6 +897,12 @@ function counterValue(c, row) {
   if (n <= 0) return 0;
   return c.max ? ((n - 1) % c.max) + 1 : n;
 }
+// 단과 연동된 반복 카운터가 지금 몇 번째 반복인지 (반복이 아니면 0)
+function counterRound(c, row) {
+  if (!c.linked || !c.max) return 0;
+  const n = row - c.offset;
+  return n <= 0 ? 0 : Math.ceil(n / c.max);
+}
 
 /* ---------- 되돌리기 ---------- */
 const undoStacks = new Map();
@@ -1018,6 +1026,38 @@ function go(path, replace = false) {
 }
 
 function route() {
+  routeView();
+  updateTabbar();
+}
+
+/* ---------- 아래 탭 (작품 · 도안함 · 보관함 · 완성작) ---------- */
+const TABS = [
+  { view: 'list', href: '#/', label: '작품', icon: 'yarn' },
+  { view: 'patterns', href: '#/patterns', label: '도안함', icon: 'book' },
+  { view: 'stash', href: '#/stash', label: '보관함', icon: 'box' },
+  { view: 'done', href: '#/done', label: '완성작', icon: 'badge' },
+];
+let $tabbar = null;
+function updateTabbar() {
+  if (!$tabbar) {
+    $tabbar = document.createElement('nav');
+    $tabbar.className = 'tabbar';
+    $tabbar.setAttribute('aria-label', '메뉴');
+    $tabbar.innerHTML = `<div class="tabbar-in">${TABS.map((t) =>
+      `<a href="${t.href}" data-tab="${t.view}">${icon(t.icon, 24)}<span>${t.label}</span></a>`).join('')}</div>`;
+    document.body.appendChild($tabbar);
+  }
+  // 작품을 뜨거나 고치는 화면에서는 탭을 숨겨요
+  const shown = TABS.some((t) => t.view === view);
+  document.body.classList.toggle('has-tabbar', shown);
+  $tabbar.hidden = !shown;
+  $tabbar.querySelectorAll('a').forEach((a) => {
+    if (a.dataset.tab === view) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+function routeView() {
   const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean).map((s) => {
     try { return decodeURIComponent(s); } catch { return s; }
   });
@@ -1030,6 +1070,16 @@ function route() {
   if (parts[0] === 'records' || parts[0] === 'done') { view = 'done'; renderDone(); return; }
   if (parts[0] === 'stash') { view = 'stash'; renderStash(); return; }
   if (parts[0] === 'patterns') { view = 'patterns'; renderPatterns(); return; }
+  if (parts[0] === 'tools') {
+    view = 'tools';
+    if (parts[1] === 'incdec') renderIncDec();
+    else if (parts[1] === 'needles') renderNeedleTable();
+    else if (parts[1] === 'gauge') renderGauge();
+    else if (parts[1] === 'glossary') renderGlossary();
+    else renderTools();
+    return;
+  }
+  if (parts[0] === 'quick') { view = 'quick'; renderQuick(); requestWake(); return; }
   if (parts[0] === 'p') {
     if (parts[1] === 'new') { view = 'form'; renderForm(null); return; }
     const p = find(parts[1]);
@@ -1092,13 +1142,12 @@ function renderList() {
         <p class="muted">${totalToday ? `오늘 ${totalToday}단 떴어요` : '오늘도 한 단씩'}</p>
       </div>
     </div>
-    ${state.projects.length ? `<a class="btn-primary sm wobbly" href="#/p/new">${icon('plus', 18)} 새 작품</a>` : ''}
+    <div class="home-actions">
+      ${state.projects.length ? `<a class="btn-primary sm wobbly" href="#/p/new">${icon('plus', 18)} 새 작품</a>` : ''}
+      <a class="icon-btn head-icon" href="#/tools" aria-label="도구">${icon('tools', 22)}</a>
+      <button class="icon-btn head-icon" data-action="settings" aria-label="설정">${icon('gear', 22)}</button>
+    </div>
   </header>
-  <nav class="home-chips">
-    <a class="chip" href="#/patterns">${icon('book', 16)} 도안함</a>
-    <a class="chip" href="#/stash">${icon('box', 16)} 보관함</a>
-    <a class="chip" href="#/done">${icon('check', 16)} 완성작 ${done.length}</a>
-  </nav>
 
   ${state.projects.length ? `
     <ul class="cards">
@@ -1108,13 +1157,354 @@ function renderList() {
     ${emptyStateHTML({ title: '첫 작품을 시작해 보세요', message: '단수를 세고, 반복 작업을 알려주고,<br>실과 바늘 정보도 함께 기억해 둘게요.', button: `<a class="btn-primary wobbly" href="#/p/new">${icon('plus', 18)} 새 작품 만들기</a>` })}
   `}
 
-  <footer class="foot">
-    <button class="link-btn" data-action="export">백업 내보내기</button>
-    <span aria-hidden="true">·</span>
-    <label class="link-btn">백업 가져오기<input type="file" accept="application/json,.json" data-action="import" hidden></label>
-    <span aria-hidden="true">·</span>
-    <button class="link-btn" data-action="settings">설정</button>
-  </footer>`;
+  ${backupDue() ? backupReminderHTML() : ''}`;
+}
+
+/* ---------- 화면: 도구 ---------- */
+// 홈의 ‘도구’ 칩에서 여는 보조 기능 모음. 새 도구는 아래 목록에 한 줄씩 더하면 돼요.
+function renderTools() {
+  document.title = '도구 · 뜨개노트';
+  const tools = [
+    { href: '#/quick', mark: '#', title: '빠른 카운터', detail: '작품 없이 단수만 바로 세기', count: quickRow() ? `${quickRow()}단` : '' },
+    { href: '#/tools/incdec', mark: '±', title: '코 늘림·줄임 계산기', detail: '한 단에서 고르게 늘리고 줄이는 방법' },
+    { href: '#/tools/gauge', mark: 'cm', title: '게이지 계산기', detail: '크기로 코·단 구하기, 도안 게이지 맞추기' },
+    { href: '#/tools/glossary', mark: 'Aa', title: '뜨개 용어 사전', detail: '영어 도안 약어를 한국어로 (k2tog, sc …)' },
+    { href: '#/tools/needles', mark: 'mm', title: '바늘 호수 변환표', detail: '호수 · mm · 미국 사이즈 한눈에 보기' },
+  ];
+  $app.innerHTML = `
+  <header class="bar">
+    <a class="icon-btn" href="#/" aria-label="목록으로">${icon('back', 24)}</a>
+    <h1 class="bar-title">도구</h1>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <ul class="tool-list">
+    ${tools.map((t) => `<li><a class="tool-row" href="${t.href}">
+      <span class="tool-mark" aria-hidden="true">${t.mark}</span>
+      <span class="tool-text"><b>${t.title}</b><span class="muted xsmall">${t.detail}</span></span>
+      ${t.count ? `<span class="tool-count">${t.count}</span>` : ''}
+      <span class="muted" aria-hidden="true">›</span>
+    </a></li>`).join('')}
+  </ul>`;
+}
+
+/* ---------- 도구: 코 늘림·줄임 계산기 ---------- */
+// 늘림: 지금 코를 n칸으로 나누고 칸마다 1코 늘리기
+// 줄임: 2코 모아뜨기에 쓰는 코를 뺀 나머지를 n칸으로 나누고 칸마다 2코 모아뜨기
+// 평면뜨기는 양 끝에서 늘리거나 줄이지 않게 칸을 하나 더 두고 마지막에 남은 코를 떠요.
+function stitchSpread(c, t, round) {
+  const n = Math.abs(t - c), inc = t > c;
+  if (n === 0) return { error: '지금 코 수와 만들 코 수가 같아요.' };
+  if (inc && n > c) return { error: '한 단에서 지금 코 수보다 많이 늘릴 수는 없어요. 두 단에 나눠서 늘려 보세요.' };
+  if (!inc && 2 * n > c) return { error: '한 단에서 줄일 수 있는 건 지금 코 수의 절반까지예요. 두 단에 나눠서 줄여 보세요.' };
+  const plain = inc ? c : c - 2 * n;
+  const gaps = round ? n : n + 1;
+  const g = Math.floor(plain / gaps), r = plain % gaps;
+  const groups = [{ plain: g + 1, times: r }, { plain: g, times: n - r }].filter((x) => x.times > 0);
+  return { inc, count: n, groups, tail: round ? 0 : g, action: inc ? '1코 늘리기' : '2코 모아뜨기' };
+}
+
+const CALC_KEY = 'tteugae-calc';
+function calcState() {
+  try { return { current: 0, target: 0, round: true, ...JSON.parse(localStorage.getItem(CALC_KEY) || '{}') }; } catch { return { current: 0, target: 0, round: true }; }
+}
+
+function incDecResultHTML({ current, target, round }) {
+  if (!(current > 0 && target > 0)) {
+    return '<p class="muted small">지금 코 수와 만들 코 수를 넣으면 한 단에서 고르게 늘리거나 줄이는 방법을 알려 줘요.</p>';
+  }
+  const s = stitchSpread(current, target, round);
+  if (s.error) return `<p class="calc-problem">${s.error}</p>`;
+  const steps = s.groups.map((g) => `${g.plain ? `${g.plain}코 뜨고 ${s.action}` : s.action} × ${g.times}번`);
+  if (s.tail) steps.push(`마지막 ${s.tail}코 뜨기`);
+  return `
+    <div class="calc-result">
+      <h2>${s.count}코 ${s.inc ? '늘리기' : '줄이기'} · ${current}코 → ${target}코</h2>
+      <ol>${steps.map((t) => `<li>${t}</li>`).join('')}</ol>
+      <p class="muted xsmall">${s.inc
+        ? '늘리기는 코와 코 사이에서 1코 만들기(M1)나 한 코에 2번 뜨기 중 편한 방법으로 하세요.'
+        : '2코 모아뜨기는 대바늘이면 왼코 겹쳐 2코 모아뜨기(k2tog), 코바늘이면 짧은뜨기 2코 모아뜨기로 하면 돼요.'}</p>
+    </div>`;
+}
+
+function renderIncDec() {
+  document.title = '코 늘림·줄임 · 뜨개노트';
+  const st = calcState();
+  $app.innerHTML = `
+  <header class="bar">
+    <a class="icon-btn" href="#/tools" aria-label="도구로">${icon('back', 24)}</a>
+    <h1 class="bar-title">코 늘림·줄임</h1>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <form class="calc-form" data-calc>
+    <div class="grid2">
+      <label class="field"><span>지금 코 수</span><input type="number" inputmode="numeric" min="1" name="current" placeholder="예: 60" value="${st.current || ''}"></label>
+      <label class="field"><span>만들 코 수</span><input type="number" inputmode="numeric" min="1" name="target" placeholder="예: 72" value="${st.target || ''}"></label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="뜨는 방법">
+      <label><input type="radio" name="round" value="1" ${st.round ? 'checked' : ''}><span>원형뜨기</span></label>
+      <label><input type="radio" name="round" value="0" ${st.round ? '' : 'checked'}><span>평면뜨기</span></label>
+    </div>
+  </form>
+  <div data-calc-result>${incDecResultHTML(st)}</div>`;
+  const form = $app.querySelector('[data-calc]');
+  const update = () => {
+    const fd = new FormData(form);
+    const next = { current: parseInt(fd.get('current'), 10) || 0, target: parseInt(fd.get('target'), 10) || 0, round: fd.get('round') !== '0' };
+    try { localStorage.setItem(CALC_KEY, JSON.stringify(next)); } catch { /* 저장 못 해도 계산은 돼요 */ }
+    $app.querySelector('[data-calc-result]').innerHTML = incDecResultHTML(next);
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+}
+
+/* ---------- 도구: 게이지 계산기 ---------- */
+// 10cm 게이지로 크기 ↔ 코·단을 바꾸고, 도안 게이지와 내 게이지가 다를 때 코·단 수를 맞춰요.
+const GAUGE_KEY = 'tteugae-gauge';
+const num1 = (x) => { const r = Math.round(x * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+
+function gaugeState() {
+  const base = { convert: false, sts: 0, rows: 0, width: 0, length: 0, patSts: 0, patRows: 0, patCount: 0, patRowCount: 0 };
+  try { return { ...base, ...JSON.parse(localStorage.getItem(GAUGE_KEY) || '{}') }; } catch { return base; }
+}
+
+function gaugeResultHTML(g) {
+  const lines = [];
+  if (g.convert) {
+    if (g.sts > 0 && g.patSts > 0 && g.patCount > 0) {
+      lines.push(['코 수', `${Math.round(g.patCount * g.sts / g.patSts)}코`, `도안 ${num1(g.patCount)}코 · 폭 약 ${num1(g.patCount * 10 / g.patSts)}cm`]);
+    }
+    if (g.rows > 0 && g.patRows > 0 && g.patRowCount > 0) {
+      lines.push(['단 수', `${Math.round(g.patRowCount * g.rows / g.patRows)}단`, `도안 ${num1(g.patRowCount)}단 · 길이 약 ${num1(g.patRowCount * 10 / g.patRows)}cm`]);
+    }
+  } else {
+    if (g.sts > 0 && g.width > 0) {
+      const n = g.width * g.sts / 10;
+      lines.push([`폭 ${num1(g.width)}cm`, `${Math.round(n)}코`, `정확히는 ${num1(n)}코`]);
+    }
+    if (g.rows > 0 && g.length > 0) {
+      const n = g.length * g.rows / 10;
+      lines.push([`길이 ${num1(g.length)}cm`, `${Math.round(n)}단`, `정확히는 ${num1(n)}단`]);
+    }
+  }
+  if (!lines.length) {
+    return `<p class="muted small">${g.convert
+      ? '내 게이지, 도안 게이지, 도안에 적힌 코 수를 넣으면 내가 떠야 할 코 수를 알려 줘요.'
+      : '내 게이지와 만들 크기를 넣으면 몇 코를 잡고 몇 단을 떠야 하는지 알려 줘요.'}</p>`;
+  }
+  return `
+    <div class="calc-result">
+      ${lines.map(([t, big, sub]) => `<div class="gauge-line"><span>${t}</span><span class="gauge-val"><b>${big}</b><small class="muted">${sub}</small></span></div>`).join('')}
+      <p class="muted xsmall">반올림한 값이에요. 무늬 반복이 있으면 반복 단위에 맞게 조금 늘리거나 줄이세요.</p>
+    </div>`;
+}
+
+function renderGauge() {
+  document.title = '게이지 계산기 · 뜨개노트';
+  const g = gaugeState();
+  const field = (name, label, ph, unit) => `<label class="field"><span>${label}</span><span class="unit-input"><input type="number" inputmode="decimal" step="any" min="0" name="${name}" placeholder="${ph}" value="${g[name] || ''}"><em>${unit}</em></span></label>`;
+  $app.innerHTML = `
+  <header class="bar">
+    <a class="icon-btn" href="#/tools" aria-label="도구로">${icon('back', 24)}</a>
+    <h1 class="bar-title">게이지 계산기</h1>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <form class="calc-form" data-gauge>
+    <div class="seg" role="radiogroup" aria-label="계산 종류">
+      <label><input type="radio" name="convert" value="0" ${g.convert ? '' : 'checked'}><span>크기로 코·단 구하기</span></label>
+      <label><input type="radio" name="convert" value="1" ${g.convert ? 'checked' : ''}><span>도안 게이지 맞추기</span></label>
+    </div>
+    <fieldset><legend>내 게이지 <span class="muted xsmall">(10cm × 10cm)</span></legend>
+      <div class="grid2">${field('sts', '코 수', '예: 22', '코')}${field('rows', '단 수', '예: 30', '단')}</div>
+    </fieldset>
+    <fieldset data-mode="size" ${g.convert ? 'hidden' : ''}><legend>만들 크기</legend>
+      <div class="grid2">${field('width', '폭', '예: 50', 'cm')}${field('length', '길이', '선택', 'cm')}</div>
+    </fieldset>
+    <fieldset data-mode="convert" ${g.convert ? '' : 'hidden'}><legend>도안 게이지</legend>
+      <div class="grid2">${field('patSts', '코 수', '예: 20', '코')}${field('patRows', '단 수', '예: 28', '단')}</div>
+    </fieldset>
+    <fieldset data-mode="convert" ${g.convert ? '' : 'hidden'}><legend>도안에 적힌 수</legend>
+      <div class="grid2">${field('patCount', '코 수', '예: 100', '코')}${field('patRowCount', '단 수', '선택', '단')}</div>
+    </fieldset>
+  </form>
+  <div data-gauge-result>${gaugeResultHTML(g)}</div>`;
+  const form = $app.querySelector('[data-gauge]');
+  const update = () => {
+    const fd = new FormData(form);
+    const next = { convert: fd.get('convert') === '1' };
+    for (const k of ['sts', 'rows', 'width', 'length', 'patSts', 'patRows', 'patCount', 'patRowCount']) next[k] = Math.max(0, parseFloat(fd.get(k)) || 0);
+    form.querySelectorAll('[data-mode]').forEach((f) => { f.hidden = (f.dataset.mode === 'convert') !== next.convert; });
+    try { localStorage.setItem(GAUGE_KEY, JSON.stringify(next)); } catch { /* 저장 못 해도 계산은 돼요 */ }
+    $app.querySelector('[data-gauge-result]').innerHTML = gaugeResultHTML(next);
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+}
+
+/* ---------- 도구: 뜨개 용어 사전 ---------- */
+// [종류(knit·crochet·both), 약어, 영어, 한국어, 덧붙임] · 미국식 약어 기준
+const GLOSSARY = [
+  ['knit', 'k', 'knit', '겉뜨기', ''],
+  ['knit', 'p', 'purl', '안뜨기', ''],
+  ['knit', 'st(s)', 'stitch(es)', '코', ''],
+  ['knit', 'CO', 'cast on', '코잡기', ''],
+  ['knit', 'BO', 'bind off', '코막음', '덮어씌워 코막음이 기본이에요'],
+  ['knit', 'RS / WS', 'right side / wrong side', '겉면 / 안면', ''],
+  ['knit', 'rnd', 'round', '원형뜨기의 단(바퀴)', ''],
+  ['knit', 'rep', 'repeat', '반복', '* 사이나 ( ) 안을 되풀이해요'],
+  ['knit', 'k2tog', 'knit 2 together', '왼코 겹쳐 2코 모아뜨기', '오른쪽으로 기울어요'],
+  ['knit', 'ssk', 'slip, slip, knit', '오른코 겹쳐 2코 모아뜨기', '왼쪽으로 기울어요'],
+  ['knit', 'p2tog', 'purl 2 together', '안뜨기 2코 모아뜨기', ''],
+  ['knit', 's2kp', 'slip 2, knit 1, pass slipped stitches over', '중심 3코 모아뜨기', '가운데 코가 위로 와요'],
+  ['knit', 'yo', 'yarn over', '바늘비우기', '구멍이 생기며 1코 늘어요'],
+  ['knit', 'M1', 'make one', '돌려 늘리기', '코와 코 사이 가로실을 떠서 1코 늘려요'],
+  ['knit', 'M1L / M1R', 'make one left / right', '왼쪽 / 오른쪽 돌려 늘리기', ''],
+  ['knit', 'kfb', 'knit front and back', '한 코에 겉뜨기 2번 (앞뒤로 떠서 늘리기)', ''],
+  ['knit', 'sl', 'slip', '걸러뜨기', '뜨지 않고 오른쪽 바늘로 옮겨요'],
+  ['knit', 'wyif / wyib', 'with yarn in front / back', '실을 앞에 / 뒤에 두고', ''],
+  ['knit', 'tbl', 'through back loop', '꼬아뜨기', '코의 뒷고리에 바늘을 넣어요'],
+  ['knit', 'st st', 'stockinette stitch', '메리야스뜨기', '겉면은 겉뜨기, 안면은 안뜨기'],
+  ['knit', 'garter st', 'garter stitch', '가터뜨기', '모든 단을 겉뜨기'],
+  ['knit', 'k1, p1 rib', '1x1 rib', '1코 고무뜨기', 'k2, p2 rib는 2코 고무뜨기'],
+  ['knit', 'seed st', 'seed stitch', '멍석뜨기', ''],
+  ['knit', 'C4F', 'cable 4 front', '꽈배기 4코 교차 (앞에 두기)', '꽈배기바늘을 앞에 두고, 왼쪽으로 기울어요'],
+  ['knit', 'C4B', 'cable 4 back', '꽈배기 4코 교차 (뒤에 두기)', '꽈배기바늘을 뒤에 두고, 오른쪽으로 기울어요'],
+  ['knit', 'w&t', 'wrap and turn', '감아 뒤집기 (되돌아뜨기)', ''],
+  ['knit', 'pm / sm', 'place marker / slip marker', '마커 걸기 / 마커 옮기기', ''],
+  ['knit', 'DPN', 'double-pointed needles', '장갑바늘', ''],
+  ['knit', 'LH / RH', 'left-hand / right-hand needle', '왼쪽 / 오른쪽 바늘', ''],
+  ['both', 'inc / dec', 'increase / decrease', '늘리기 / 줄이기', ''],
+  ['both', 'tog', 'together', '함께 (모아서)', ''],
+  ['both', 'beg', 'beginning', '시작', ''],
+  ['both', 'cont', 'continue', '계속', ''],
+  ['both', 'WIP', 'work in progress', '뜨는 중인 작품', ''],
+  ['crochet', 'ch', 'chain', '사슬뜨기', ''],
+  ['crochet', 'sl st', 'slip stitch', '빼뜨기', ''],
+  ['crochet', 'sc', 'single crochet', '짧은뜨기', '영국식 도안에서는 dc라고 써요'],
+  ['crochet', 'hdc', 'half double crochet', '긴뜨기', '영국식 도안에서는 htr이라고 써요'],
+  ['crochet', 'dc', 'double crochet', '한길긴뜨기', '영국식 도안에서는 tr이라고 써요'],
+  ['crochet', 'tr', 'treble crochet', '두길긴뜨기', '영국식 도안에서는 dtr이라고 써요'],
+  ['crochet', 'sc2tog', 'single crochet 2 together', '짧은뜨기 2코 모아뜨기', ''],
+  ['crochet', 'dc2tog', 'double crochet 2 together', '한길긴뜨기 2코 모아뜨기', ''],
+  ['crochet', 'inc', 'increase', '늘리기', '한 코에 2번 뜨기'],
+  ['crochet', 'MR', 'magic ring', '매직링 (원형코)', ''],
+  ['crochet', 'BLO', 'back loop only', '뒷반코 뜨기 (이랑뜨기)', ''],
+  ['crochet', 'FLO', 'front loop only', '앞반코 뜨기', ''],
+  ['crochet', 'FPdc / BPdc', 'front / back post double crochet', '앞걸어 / 뒤걸어 한길긴뜨기', ''],
+  ['crochet', 'yo', 'yarn over', '실 걸기', ''],
+  ['crochet', 'sk', 'skip', '건너뛰기', ''],
+  ['crochet', 'sp', 'space', '공간 (사슬 사이 구멍)', ''],
+  ['crochet', 'tch', 'turning chain', '기둥코', '단 처음에 세우는 사슬'],
+  ['crochet', 'picot', 'picot', '피코', '']
+];
+let glossaryTab = 'all';
+
+function glossaryListHTML(q) {
+  const query = q.trim().toLowerCase();
+  const list = GLOSSARY.filter(([kind, ...texts]) =>
+    (glossaryTab === 'all' || kind === 'both' || kind === glossaryTab)
+    && (!query || texts.some((t) => t.toLowerCase().includes(query))));
+  if (!list.length) return `<p class="muted small">‘${esc(q)}’에 맞는 용어가 없어요.</p>`;
+  return `<ul class="glossary">${list.map(([, abbr, en, ko, note]) => `
+    <li><b>${esc(abbr)}</b><span><span class="g-ko">${esc(ko)}</span><span class="muted xsmall">${esc(en)}</span>${note ? `<span class="muted xsmall">${esc(note)}</span>` : ''}</span></li>`).join('')}</ul>`;
+}
+
+function renderGlossary() {
+  document.title = '뜨개 용어 사전 · 뜨개노트';
+  try { glossaryTab = localStorage.getItem('tteugae-glossary-tab') || glossaryTab; } catch { /* 기본값 */ }
+  $app.innerHTML = `
+  <header class="bar">
+    <a class="icon-btn" href="#/tools" aria-label="도구로">${icon('back', 24)}</a>
+    <h1 class="bar-title">뜨개 용어 사전</h1>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <div class="calc-form">
+    <input type="search" data-glossary-q placeholder="약어나 뜻으로 찾기 (예: k2tog, 짧은뜨기)" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="용어 찾기">
+    <div class="seg" role="radiogroup" aria-label="종류">
+      ${[['all', '전체'], ['knit', '대바늘'], ['crochet', '코바늘']].map(([v, l]) => `<label><input type="radio" name="glossary-tab" value="${v}" ${glossaryTab === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+    </div>
+  </div>
+  <div data-glossary-list>${glossaryListHTML('')}</div>
+  <p class="muted xsmall">미국식 약어 기준이에요. 영국식 코바늘 도안은 이름이 한 칸씩 밀려 있어요 (영국 dc = 미국 sc = 짧은뜨기).</p>`;
+  const qIn = $app.querySelector('[data-glossary-q]');
+  const update = () => { $app.querySelector('[data-glossary-list]').innerHTML = glossaryListHTML(qIn.value); };
+  qIn.addEventListener('input', update);
+  $app.querySelectorAll('[name=glossary-tab]').forEach((r) => r.addEventListener('change', () => {
+    glossaryTab = r.value;
+    try { localStorage.setItem('tteugae-glossary-tab', glossaryTab); } catch { /* 괜찮아요 */ }
+    update();
+  }));
+}
+
+/* ---------- 도구: 바늘 호수 변환표 ---------- */
+// 호수는 국내에서 흔히 쓰는 일본식 표기, US는 가장 가까운 미국 사이즈
+const NEEDLE_TABLE = {
+  knit: [['0호', '2.1', '0'], ['1호', '2.4', '1½'], ['2호', '2.7', '2'], ['3호', '3.0', '2½'], ['4호', '3.3', '3'], ['5호', '3.6', '4'],
+    ['6호', '3.9', '6'], ['7호', '4.2', '6'], ['8호', '4.5', '7'], ['9호', '4.8', '8'], ['10호', '5.1', '8'], ['11호', '5.4', '9'],
+    ['12호', '5.7', '9'], ['13호', '6.0', '10'], ['14호', '6.3', '10½'], ['15호', '6.6', '10½'],
+    ['점보', '7', '10¾'], ['점보', '8', '11'], ['점보', '10', '15'], ['점보', '12', '17'], ['점보', '15', '19']],
+  hook: [['2/0호', '2.0', '—'], ['3/0호', '2.3', 'B-1'], ['4/0호', '2.5', '—'], ['5/0호', '3.0', '—'], ['6/0호', '3.5', 'E-4'],
+    ['7/0호', '4.0', 'G-6'], ['7.5/0호', '4.5', '7'], ['8/0호', '5.0', 'H-8'], ['10/0호', '6.0', 'J-10'],
+    ['점보', '7', '—'], ['점보', '8', 'L-11'], ['점보', '10', 'N/P-15']],
+};
+let needleTab = 'knit';
+
+function renderNeedleTable() {
+  document.title = '바늘 호수 변환표 · 뜨개노트';
+  try { needleTab = localStorage.getItem('tteugae-needle-tab') || needleTab; } catch { /* 기본값 */ }
+  $app.innerHTML = `
+  <header class="bar">
+    <a class="icon-btn" href="#/tools" aria-label="도구로">${icon('back', 24)}</a>
+    <h1 class="bar-title">바늘 호수 변환표</h1>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <div class="seg" role="radiogroup" aria-label="바늘 종류">
+    <label><input type="radio" name="needle-tab" value="knit" ${needleTab === 'knit' ? 'checked' : ''}><span>대바늘</span></label>
+    <label><input type="radio" name="needle-tab" value="hook" ${needleTab === 'hook' ? 'checked' : ''}><span>코바늘</span></label>
+  </div>
+  <table class="needle-table">
+    <thead><tr><th>호수</th><th>mm</th><th>US</th></tr></thead>
+    <tbody>${NEEDLE_TABLE[needleTab].map(([h, mm, us]) => `<tr><td>${h}</td><td class="mm">${mm}</td><td>${us}</td></tr>`).join('')}</tbody>
+  </table>
+  <p class="muted xsmall">호수는 국내에서 흔히 쓰는 일본식 표기예요. US는 가장 가까운 미국 사이즈라 조금 다를 수 있어요. 같은 호수라도 제조사마다 굵기가 조금씩 달라서, 정확한 건 바늘에 적힌 mm를 보세요.</p>`;
+  $app.querySelectorAll('[name=needle-tab]').forEach((r) => r.addEventListener('change', () => {
+    needleTab = r.value;
+    try { localStorage.setItem('tteugae-needle-tab', needleTab); } catch { /* 괜찮아요 */ }
+    renderNeedleTable();
+  }));
+}
+
+/* ---------- 화면: 빠른 카운터 ---------- */
+// 작품을 만들지 않고 단수만 세요. 값은 이 기기 브라우저에만 남아요.
+const QUICK_KEY = 'tteugae-quick-row';
+function quickRow() {
+  try { return Math.max(0, parseInt(localStorage.getItem(QUICK_KEY), 10) || 0); } catch { return 0; }
+}
+function setQuickRow(v) {
+  try { localStorage.setItem(QUICK_KEY, String(Math.max(0, v))); } catch { /* 저장 못 해도 화면은 그대로 */ }
+}
+
+function renderQuick(bump = false) {
+  document.title = '빠른 카운터 · 뜨개노트';
+  const row = quickRow();
+  $app.innerHTML = `
+  <header class="bar">
+    <a class="icon-btn" href="#/tools" aria-label="도구로">${icon('back', 24)}</a>
+    <h1 class="bar-title">빠른 카운터</h1>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <section class="main-counter" aria-live="polite">
+    <div class="row-label">센 단</div>
+    <div class="row-num ${bump ? 'bump' : ''}">${row}<small>단</small></div>
+    <p class="muted small" style="text-align:center">작품을 만들지 않고 단수만 세요. 앱을 닫아도 숫자는 남아 있어요.</p>
+  </section>
+  <div class="tap-row">
+    <button class="btn-minus" data-action="quick-row" data-d="-1" aria-label="1단 빼기" ${row ? '' : 'disabled'}>−</button>
+    <button class="btn-plus" data-action="quick-row" data-d="1" aria-label="1단 더하기">+1단</button>
+  </div>
+  <div class="sub-actions">
+    <button class="chip" data-action="quick-reset" ${row ? '' : 'disabled'}>${icon('undo', 16)} 0으로</button>
+    <button class="chip" data-action="quick-save" ${row ? '' : 'disabled'}>${icon('plus', 16)} 작품으로 저장</button>
+  </div>`;
 }
 
 /* ---------- 화면: 카운터 ---------- */
@@ -1188,7 +1578,7 @@ function subCounterHTML(p, c) {
   <li class="sub">
     <div class="sub-info">
       <div class="sub-name">${name} ${c.linked ? `<span class="badge">${icon('link', 12)} 단 연동</span>` : ''}</div>
-      <div class="sub-val"><b>${v}</b>${c.max ? `<span class="muted"> / ${c.max}</span>` : ''}</div>
+      <div class="sub-val"><b>${v}</b>${c.max ? `<span class="muted"> / ${c.max}</span>` : ''}${counterRound(c, p.row) ? `<span class="sub-round">${counterRound(c, p.row)}번째 반복</span>` : ''}</div>
     </div>
     <div class="sub-btns">
       ${c.linked ? '' : `
@@ -1231,7 +1621,7 @@ function renderCounter(p, bump = false) {
 
   $app.innerHTML = `
   <header class="bar">
-    <a class="icon-btn" href="#/" aria-label="목록으로">${icon('back', 24)}</a>
+    <a class="icon-btn" href="${p.status === 'done' ? '#/done' : '#/'}" aria-label="${p.status === 'done' ? '완성작으로' : '목록으로'}">${icon('back', 24)}</a>
     <h1 class="bar-title">${esc(p.name)}</h1>
     <a class="icon-btn" href="#/p/${enc(p.id)}/edit" aria-label="작품 정보 수정">${icon('edit')}</a>
   </header>
@@ -2077,13 +2467,31 @@ function openSettings() {
         <span><b>진동</b><br><span class="muted small">단을 셀 때 짧게 진동해요 (지원하는 기기만)</span></span></label>
       <label class="check"><input type="checkbox" name="keepAwake" ${s.keepAwake ? 'checked' : ''}>
         <span><b>화면 켜두기</b><br><span class="muted small">카운터 화면에서는 화면이 꺼지지 않아요</span></span></label>
-      <p class="muted xsmall" style="margin:0">작품 기록은 이 기기의 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 ‘백업 내보내기’를 해 두세요.</p>`,
+      <div class="settings-backup">
+        <h3>백업</h3>
+        <div class="backup-btns">
+          <button type="button" class="chip" data-settings-export>${icon('download', 16)} 백업 내보내기</button>
+          <label class="chip">${icon('doc', 16)} 백업 가져오기<input type="file" accept="application/json,.json" data-settings-import hidden></label>
+        </div>
+        <p class="muted xsmall" data-last-backup>${lastBackupText()}</p>
+        <p class="muted xsmall" style="margin:0">작품 기록은 이 기기의 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 백업 파일을 내보내 두세요.</p>
+      </div>`,
     onAction(v, fd) {
       s.haptics = fd.get('haptics') === 'on';
       s.keepAwake = fd.get('keepAwake') === 'on';
       save();
       toast('설정을 저장했어요');
     },
+  });
+  const dlg = [...document.querySelectorAll('dialog')].at(-1);
+  dlg.querySelector('[data-settings-export]').addEventListener('click', () => {
+    exportData();
+    dlg.querySelector('[data-last-backup]').textContent = lastBackupText();
+  });
+  dlg.querySelector('[data-settings-import]').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    dlg.close();
+    importData(file);
   });
 }
 
@@ -2112,6 +2520,43 @@ document.addEventListener('change', (e) => {
 });
 
 /* ---------- 백업 ---------- */
+/* ---------- 백업 알림 ---------- */
+// 마지막 백업(없으면 첫 작품을 만든 날)에서 2주가 지나면 홈에 살짝 알려 줘요
+const BACKUP_KEY = 'tteugae-last-backup';
+const BACKUP_SNOOZE_KEY = 'tteugae-backup-snooze';
+const DAY_MS = 86400000;
+function lsNum(k) { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } }
+function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* 저장 못 해도 괜찮아요 */ } }
+
+function backupDue() {
+  if (!state.projects.length || Date.now() < lsNum(BACKUP_SNOOZE_KEY)) return false;
+  const since = lsNum(BACKUP_KEY) || Math.min(...state.projects.map((p) => p.createdAt || Date.now()));
+  return Date.now() - since >= 14 * DAY_MS;
+}
+/** 마지막 백업이 며칠 전인지 (오늘이면 0, 한 번도 안 했으면 null) */
+function backupDaysAgo() {
+  const t = lsNum(BACKUP_KEY);
+  if (!t) return null;
+  const day = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  return Math.round((day(Date.now()) - day(t)) / DAY_MS);
+}
+function lastBackupText() {
+  const d = backupDaysAgo();
+  return d === null ? '아직 백업한 적이 없어요' : d === 0 ? '마지막 백업: 오늘' : d === 1 ? '마지막 백업: 어제' : `마지막 백업: ${d}일 전`;
+}
+function backupReminderHTML() {
+  const d = backupDaysAgo();
+  return `
+  <section class="backup-remind">
+    <p class="backup-title">${icon('download', 18)} ${d === null ? '아직 백업한 적이 없어요' : `백업한 지 ${d}일 지났어요`}</p>
+    <p class="muted small">휴대폰을 바꾸거나 브라우저 기록을 지우면 기록이 사라질 수 있어요. 백업 파일을 저장해 두면 언제든 다시 가져올 수 있어요.</p>
+    <div class="backup-btns">
+      <button class="btn-primary sm" data-action="export">${icon('download', 16)} 지금 백업하기</button>
+      <button class="chip" data-action="backup-later">나중에</button>
+    </div>
+  </section>`;
+}
+
 function exportData() {
   const payload = { app: 'tteugae-note', version: 1, exportedAt: new Date().toISOString(), ...state };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2122,7 +2567,9 @@ function exportData() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  lsSet(BACKUP_KEY, Date.now());
   toast('백업 파일을 저장했어요');
+  if (view === 'list') renderList();
 }
 
 async function importData(file) {
@@ -2132,17 +2579,23 @@ async function importData(file) {
     if (!Array.isArray(data.projects)) throw new Error('bad');
     const incoming = data.projects.map(normalize);
     const inStash = normStash(data.stash);
-    const extra = inStash.yarns.length + inStash.needles.length ? `, 실·바늘 ${inStash.yarns.length + inStash.needles.length}개` : '';
-    if (!confirm(`작품 ${incoming.length}개${extra}를 가져올까요?\n이미 있는 같은 항목은 백업 내용으로 바뀌어요.`)) return;
+    const inPatterns = (Array.isArray(data.patterns) ? data.patterns : []).map(normSavedPattern).filter(Boolean);
+    const tools = inStash.yarns.length + inStash.needles.length;
+    const summary = [
+      incoming.length || (!tools && !inPatterns.length) ? `작품 ${incoming.length}개` : '',
+      tools ? `실·바늘 ${tools}개` : '',
+      inPatterns.length ? `도안 ${inPatterns.length}개` : '',
+    ].filter(Boolean).join(', ');
+    if (!confirm(`${summary}를 가져올까요?\n이미 있는 같은 항목은 백업 내용으로 바뀌어요.`)) return;
     const map = new Map(state.projects.map((p) => [p.id, p]));
     incoming.forEach((p) => map.set(p.id, p));
     state.projects = [...map.values()];
     const mergeBy = (mine, theirs) => { const m = new Map(mine.map((x) => [x.id, x])); theirs.forEach((x) => m.set(x.id, x)); return [...m.values()]; };
     state.stash = { yarns: mergeBy(state.stash.yarns, inStash.yarns), needles: mergeBy(state.stash.needles, inStash.needles) };
-    state.patterns = mergeBy(state.patterns, (Array.isArray(data.patterns) ? data.patterns : []).map(normSavedPattern).filter(Boolean));
+    state.patterns = mergeBy(state.patterns, inPatterns);
     save();
     renderList();
-    toast(`${incoming.length}개 작품을 가져왔어요`);
+    toast(`${summary}를 가져왔어요`);
   } catch {
     toast('백업 파일을 읽을 수 없어요');
   }
@@ -2617,10 +3070,9 @@ function renderPatterns() {
     </li>`;
   };
   $app.innerHTML = `
-  <header class="bar">
-    <a class="icon-btn" href="#/" aria-label="목록으로">${icon('back', 24)}</a>
-    <h1 class="bar-title">도안함</h1>
-    ${state.patterns.length ? `<button class="icon-btn" data-action="add-saved" aria-label="도안 추가">${icon('plus', 22)}</button>` : '<span class="bar-spacer"></span>'}
+  <header class="tab-head">
+    <h1>도안함</h1>
+    ${state.patterns.length ? `<button class="icon-btn" data-action="add-saved" aria-label="도안 추가">${icon('plus', 22)}</button>` : ''}
   </header>
   ${state.patterns.length
     ? `<ul class="cards">${state.patterns.map(card).join('')}</ul>
@@ -2762,6 +3214,25 @@ $app.addEventListener('click', (e) => {
     case 'edit-yarn': openYarnDialog(findYarn(el.dataset.id)); break;
     case 'edit-needle': openNeedleDialog(findNeedle(el.dataset.id)); break;
     case 'materials': openMaterialsDialog(p); break;
+    case 'quick-row':
+      setQuickRow(quickRow() + Number(el.dataset.d));
+      renderQuick(true);
+      break;
+    case 'quick-reset':
+      if (confirm(`${quickRow()}단을 0으로 돌릴까요?`)) { setQuickRow(0); renderQuick(); }
+      break;
+    case 'quick-save': {
+      const row = quickRow();
+      const name = prompt(`작품 이름 (지금까지 센 ${row}단에서 이어서 셀 수 있어요)`, '');
+      if (name === null) break;
+      const np = normalize({ name: name.trim().slice(0, 60) || '새 작품', row, id: uid(), createdAt: Date.now() });
+      state.projects.push(np);
+      save();
+      setQuickRow(0);
+      toast('작품으로 저장했어요');
+      go(`/p/${enc(np.id)}`, true);
+      break;
+    }
     case 'row':
       changeRow(p, Number(el.dataset.d), { quietHits: view === 'pattern' });
       refresh(p, true);
@@ -2906,6 +3377,10 @@ $app.addEventListener('click', (e) => {
       break;
     case 'export':
       exportData();
+      break;
+    case 'backup-later':
+      lsSet(BACKUP_SNOOZE_KEY, Date.now() + 7 * DAY_MS);
+      renderList();
       break;
     case 'settings':
       openSettings();

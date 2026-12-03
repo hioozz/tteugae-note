@@ -5,19 +5,31 @@ import PhotosUI
 struct DecimalField: View {
     let placeholder: String
     @Binding var value: Double
+    /// 적고 있는 글자를 그대로 들고 있어요 (숫자에서 매번 다시 만들면 "4."의 점이 사라져서 4.5를 못 적어요)
+    @State private var text = ""
 
     var body: some View {
-        TextField(placeholder, text: Binding(
-            get: { value == 0 ? "" : amountString(value) },
-            set: { value = Double($0.replacingOccurrences(of: ",", with: ".").filter { "0123456789.".contains($0) }) ?? 0 }
-        ))
-        .keyboardType(.decimalPad)
+        TextField(placeholder, text: $text)
+            .keyboardType(.decimalPad)
+            .onAppear { text = value == 0 ? "" : amountString(value) }
+            .onChange(of: text) { _, t in
+                let cleaned = t.replacingOccurrences(of: ",", with: ".").filter { "0123456789.".contains($0) }
+                if cleaned != t { text = cleaned }
+                value = Double(cleaned) ?? 0
+            }
+            .onChange(of: value) { _, v in
+                // 바깥에서 값이 바뀌면 (예: 다른 실을 고름) 글자도 맞춰요
+                if (Double(text) ?? 0) != v { text = v == 0 ? "" : amountString(v) }
+            }
     }
 }
 
 // MARK: - 실·바늘 보관함
 
 struct StashView: View {
+    /// 아래 탭으로 열면 닫기 버튼 없이 큰 제목으로 보여요 (작품 화면에서는 시트로 열려요)
+    var asTab = false
+
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var tab = Tab.yarn
@@ -39,10 +51,12 @@ struct StashView: View {
                 .padding(16)
             }
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("실·바늘 보관함")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(asTab ? "보관함" : "실·바늘 보관함")
+            .navigationBarTitleDisplayMode(asTab ? .automatic : .inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } }
+                if !asTab {
+                    ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } }
+                }
                 if tab == .yarn ? !store.stash.yarns.isEmpty : !store.stash.needles.isEmpty {   // 비었을 땐 가운데 큰 버튼만
                     ToolbarItem(placement: .topBarTrailing) {
                         ToolbarAddButton(title: tab == .yarn ? "실 추가" : "바늘 추가") {
@@ -61,7 +75,8 @@ struct StashView: View {
         if store.stash.yarns.isEmpty {
             EmptyStateView(title: "보관함에 실이 없어요",
                            message: "가지고 있는 실을 넣어 두세요.\n작품에 연결하면 남은 양을 알아서 계산해요.",
-                           buttonTitle: "실 추가") { editingYarn = StashYarn() }
+                           buttonTitle: "실 추가",
+                           art: "EmptyYarn") { editingYarn = StashYarn() }
                 .padding(.top, 60)
         }
         ForEach(store.stash.yarns) { y in
@@ -75,7 +90,8 @@ struct StashView: View {
         if store.stash.needles.isEmpty {
             EmptyStateView(title: "보관함에 바늘이 없어요",
                            message: "가지고 있는 바늘을 넣어 두세요.\n어떤 바늘이 어느 작품에 쓰이는지 보여요.",
-                           buttonTitle: "바늘 추가") { editingNeedle = StashNeedle() }
+                           buttonTitle: "바늘 추가",
+                           art: "EmptyYarn") { editingNeedle = StashNeedle() }
                 .padding(.top, 60)
         }
         ForEach(store.stash.needles) { n in

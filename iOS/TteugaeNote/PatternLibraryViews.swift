@@ -1,15 +1,14 @@
 import SwiftUI
 import PhotosUI
 
-// MARK: - 도안함: 저장해 둔 도안 목록
+// MARK: - 도안함: 저장해 둔 도안 목록 (아래 탭)
 
 struct PatternLibraryView: View {
-    /// 도안으로 작품을 시작하면 새 작품 id를 알려 줘요 (목록 화면이 그 작품을 열어요)
+    /// 도안으로 작품을 시작하면 새 작품 id를 알려 줘요 (작품 탭으로 넘어가 그 작품을 열어요)
     var onStart: (String) -> Void
 
     @Environment(Store.self) private var store
     @Environment(ToastCenter.self) private var toast
-    @Environment(\.dismiss) private var dismiss
     @State private var editing: SavedPattern?
 
     var body: some View {
@@ -31,9 +30,7 @@ struct PatternLibraryView: View {
             }
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("도안함")
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("닫기") { dismiss() } }
                 if !store.patterns.isEmpty {   // 비었을 땐 가운데 큰 버튼만
                     ToolbarItem(placement: .topBarTrailing) {
                         ToolbarAddButton(title: "도안 추가") { editing = SavedPattern() }
@@ -57,7 +54,6 @@ struct PatternLibraryView: View {
         Haptics.success()
         toast.show("‘\(sp.name)’ 작품을 시작했어요")
         onStart(id)
-        dismiss()
     }
 }
 

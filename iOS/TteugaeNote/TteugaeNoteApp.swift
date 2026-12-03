@@ -12,7 +12,7 @@ struct TteugaeNoteApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ProjectListView()
+            RootView()
                 .environment(store)
                 .environment(toast)
                 .appFont(.body)
@@ -20,7 +20,7 @@ struct TteugaeNoteApp: App {
                 .overlay(alignment: .bottom) {
                     if let message = toast.message {
                         ToastView(message: message)
-                            .padding(.bottom, 24)
+                            .padding(.bottom, 72)   // 아래 탭 위로 띄워요
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                             .allowsHitTesting(false)
                     }

@@ -25,7 +25,7 @@ struct AppForm<Content: View>: View {
     }
 }
 
-/// 제목 + 하얀 카드 + 아래 도움말
+/// 제목 + 입력칸들 + 아래 도움말 (바깥 카드 없이 배경 위에 바로 놓여요)
 struct FormSection<Content: View, Trailing: View>: View {
     var title: String?
     var footer: String?
@@ -42,10 +42,10 @@ struct FormSection<Content: View, Trailing: View>: View {
                 }
                 .padding(.horizontal, 4)
             }
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 content
             }
-            .card()
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let footer, !footer.isEmpty {
                 Text(verbatim: footer)
                     .appFont(.caption)
@@ -66,14 +66,14 @@ extension FormSection where Trailing == EmptyView {
     }
 }
 
-/// 카드 안의 구분선
+/// 묶음 안의 구분선
 struct FormDivider: View {
     var body: some View {
         Rectangle().fill(Theme.line).frame(height: 1).opacity(0.7)
     }
 }
 
-/// 입력칸 모양: 연한 바탕 + 둥근 모서리 + 얇은 테두리
+/// 입력칸 모양: 하얀 바탕 + 둥근 모서리 + 얇은 테두리
 struct FieldBox: ViewModifier {
     var vertical: CGFloat = 11
     func body(content: Content) -> some View {
@@ -84,7 +84,7 @@ struct FieldBox: ViewModifier {
             .tint(Theme.accentText)
             .padding(.horizontal, 12)
             .padding(.vertical, vertical)
-            .background(Theme.bg, in: shape)
+            .background(Theme.surface, in: shape)
             .overlay(shape.stroke(Theme.line, lineWidth: 1))
     }
 }
@@ -201,7 +201,7 @@ struct ToggleRow: View {
                 }
             }
         }
-        .tint(Theme.sage)
+        .tint(Theme.accent)   // 메인 버튼과 같은 분홍
     }
 }
 

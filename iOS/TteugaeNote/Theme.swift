@@ -248,7 +248,7 @@ struct EmptyStateView: View {
                 Image(art)
                     .interpolation(.none)   // 픽셀이 번지지 않게
                     .resizable()
-                    .frame(width: 150, height: 150)
+                    .frame(width: 140, height: 140)
                     .accessibilityHidden(true)
             } else {
                 KnittingCatAnimation(size: 150)

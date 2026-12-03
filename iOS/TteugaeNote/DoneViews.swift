@@ -1,13 +1,9 @@
 import SwiftUI
 
-// MARK: - 완성한 작품 모아보기 (예전 '제작 기록 모아보기'를 합쳤어요)
+// MARK: - 완성한 작품 모아보기 (아래 탭, 예전 '제작 기록 모아보기'를 합쳤어요)
 
 struct DoneProjectsView: View {
-    /// 작품을 고르면 그 작품 id를 알려 줘요 (목록 화면이 열어요)
-    var onOpen: (String) -> Void
-
     @Environment(Store.self) private var store
-    @Environment(\.dismiss) private var dismiss
 
     private var done: [Project] {
         store.projects.filter(\.isDone).sorted { $0.doneDate > $1.doneDate }
@@ -18,7 +14,8 @@ struct DoneProjectsView: View {
             ScrollView {
                 if done.isEmpty {
                     EmptyStateView(title: "아직 완성한 작품이 없어요",
-                                   message: "다 뜬 작품은 작품 화면 맨 아래\n‘완성으로 표시’를 눌러 주세요.\n사진과 제작 기록이 여기에 모여요.")
+                                   message: "다 뜬 작품은 작품 화면 맨 아래\n‘완성으로 표시’를 눌러 주세요.\n사진과 제작 기록이 여기에 모여요.",
+                                   art: "EmptyDone")
                         .containerRelativeFrame(.vertical) { h, _ in h * 0.9 }
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
@@ -26,23 +23,17 @@ struct DoneProjectsView: View {
                             .appFont(.subheadline)
                             .foregroundStyle(Theme.muted)
                         ForEach(done) { p in
-                            Button {
-                                onOpen(p.id)
-                                dismiss()
-                            } label: {
-                                DoneCard(project: p)
-                            }
-                            .buttonStyle(.plain)
+                            NavigationLink(value: p.id) { DoneCard(project: p) }
+                                .buttonStyle(.plain)
                         }
                     }
                     .padding(16)
                 }
             }
             .background(Theme.bg.ignoresSafeArea())
-            .navigationTitle("완성한 작품")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("닫기") { dismiss() } }
+            .navigationTitle("완성작")
+            .navigationDestination(for: String.self) {
+                CounterView(projectID: $0).toolbar(.hidden, for: .tabBar)
             }
         }
     }

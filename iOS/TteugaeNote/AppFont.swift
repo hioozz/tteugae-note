@@ -26,10 +26,21 @@ enum AppFont {
     static func configureUIKit() {
         guard let large = UIFont(name: name, size: 34 * scale),
               let title = UIFont(name: name, size: 18 * scale),
-              let segment = UIFont(name: name, size: 15 * scale) else { return }
+              let segment = UIFont(name: name, size: 15 * scale),
+              let tab = UIFont(name: name, size: 13 * scale) else { return }
         let nav = UINavigationBar.appearance()
         nav.largeTitleTextAttributes = [.font: large, .kern: large.pointSize * trackingRatio]
         nav.titleTextAttributes = [.font: title, .kern: title.pointSize * trackingRatio]
+        // 아래 탭 이름: 앱 글꼴 13pt (iOS 26 탭 바는 UITabBarItem 설정을 무시해서 탭 바 모양 설정에 넣어요)
+        let tabAttrs: [NSAttributedString.Key: Any] = [.font: tab, .kern: tab.pointSize * trackingRatio]
+        let tabLook = UITabBarAppearance()
+        for item in [tabLook.stackedLayoutAppearance, tabLook.inlineLayoutAppearance, tabLook.compactInlineLayoutAppearance] {
+            item.normal.titleTextAttributes = tabAttrs
+            item.selected.titleTextAttributes = tabAttrs
+        }
+        UITabBar.appearance().standardAppearance = tabLook
+        UITabBar.appearance().scrollEdgeAppearance = tabLook
+        UITabBarItem.appearance().setTitleTextAttributes(tabAttrs, for: .normal)
         UISegmentedControl.appearance().setTitleTextAttributes([.font: segment, .kern: segment.pointSize * trackingRatio], for: .normal)
     }
 

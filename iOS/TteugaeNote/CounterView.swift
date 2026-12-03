@@ -712,6 +712,13 @@ struct CounterRow: View {
                     if counter.max > 0 {
                         Text("/ \(counter.max)").foregroundStyle(Theme.muted)
                     }
+                    if counter.round(row: row) > 0 {
+                        Text("\(counter.round(row: row))번째 반복")
+                            .appFont(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.sage)
+                            .padding(.leading, 6)
+                    }
                 }
             }
             .foregroundStyle(Theme.text)

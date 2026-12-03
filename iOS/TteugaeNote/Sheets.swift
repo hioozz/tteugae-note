@@ -273,7 +273,11 @@ struct CounterEditSheet: View {
 struct SettingsView: View {
     @AppStorage("haptics") private var haptics = true
     @AppStorage("keepAwake") private var keepAwake = true
+    @AppStorage("lastBackupAt") private var lastBackupAt: Double = 0
     @Environment(\.dismiss) private var dismiss
+    /// 백업 버튼: 설정 창을 닫은 뒤 홈에서 파일 화면을 열어요
+    var onExport: () -> Void = {}
+    var onImport: () -> Void = {}
 
     var body: some View {
         NavigationStack {
@@ -283,10 +287,21 @@ struct SettingsView: View {
                     FormDivider()
                     ToggleRow(title: "화면 켜두기", detail: "카운터 화면에서는 화면이 꺼지지 않아요", isOn: $keepAwake)
                 }
-                Text("작품 기록은 이 아이폰에 저장되고 아이폰 iCloud 백업에도 포함돼요. 다른 기기로 옮길 땐 홈 화면 맨 아래 ‘백업 내보내기’를 쓰세요.")
-                    .appFont(.caption)
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 4)
+                FormSection(title: "백업", footer: "작품 기록은 이 아이폰에 저장되고 아이폰 iCloud 백업에도 포함돼요. 다른 기기로 옮길 땐 백업 파일을 내보내 iCloud Drive에 저장해 두세요.") {
+                    HStack(spacing: 8) {
+                        InlineActionButton(title: "백업 내보내기", systemImage: "square.and.arrow.down") {
+                            onExport()
+                            dismiss()
+                        }
+                        InlineActionButton(title: "백업 가져오기", systemImage: "doc") {
+                            onImport()
+                            dismiss()
+                        }
+                    }
+                    Text(BackupClock.text(lastBackupAt))
+                        .appFont(.caption)
+                        .foregroundStyle(Theme.muted)
+                }
                 Text("버전 \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                     .appFont(.caption)
                     .foregroundStyle(Theme.muted)
@@ -300,7 +315,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
         .presentationBackground(Theme.bg)
     }
 }

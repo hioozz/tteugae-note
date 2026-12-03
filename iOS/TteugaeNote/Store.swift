@@ -61,7 +61,11 @@ final class Store {
         (try? JSONDecoder().decode(BackupFile.self, from: data))?.stash
     }
 
-    func merge(_ incoming: [Project], stash incomingStash: Stash? = nil) {
+    static func decodePatterns(_ data: Data) -> [SavedPattern] {
+        (try? JSONDecoder().decode(BackupFile.self, from: data))?.patterns ?? []
+    }
+
+    func merge(_ incoming: [Project], stash incomingStash: Stash? = nil, patterns incomingPatterns: [SavedPattern] = []) {
         for p in incoming {
             if let i = index(p.id) { projects[i] = p } else { projects.append(p) }
         }
@@ -72,6 +76,9 @@ final class Store {
             for n in s.needles {
                 if let i = stash.needles.firstIndex(where: { $0.id == n.id }) { stash.needles[i] = n } else { stash.needles.append(n) }
             }
+        }
+        for sp in incomingPatterns {
+            if let i = patterns.firstIndex(where: { $0.id == sp.id }) { patterns[i] = sp } else { patterns.append(sp) }
         }
         save()
     }

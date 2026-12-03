@@ -88,6 +88,13 @@ struct SubCounter: Codable, Identifiable, Hashable {
         if n <= 0 { return 0 }
         return max > 0 ? ((n - 1) % max) + 1 : n
     }
+
+    /// 단과 연동된 반복 카운터가 지금 몇 번째 반복인지 (반복이 아니면 0)
+    func round(row: Int) -> Int {
+        guard linked, max > 0 else { return 0 }
+        let n = row - offset
+        return n <= 0 ? 0 : (n + max - 1) / max
+    }
 }
 
 /// 작품에 붙인 도안 (PDF 파일 또는 웹 링크)
